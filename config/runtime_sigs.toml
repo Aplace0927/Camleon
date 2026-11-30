@@ -1,0 +1,244 @@
+# Prototypes of OCaml 5 runtime / compiler-generated helper functions (WP2.2).
+# Consumed by src/core/runtime_sigs.py (pure) and applied by src/modules/runtime_sigs.py.
+#
+# Entry kinds:
+#   name = "caml_x"        exact symbol; `decl` is the full IDA C declaration
+#   pattern = "<regex>"    family; `generator` builds the declaration from the regex groups
+#                          (generators live in src/core/runtime_sigs.py)
+# Common fields:
+#   noreturn = true        also set FUNC_NORET on the function (and the decl must say __noreturn)
+#   ref = "file:function"  where the register contract comes from (OCaml 5.4.0 source tree)
+#
+# Rules for __spoils<>: a function that saves and restores every register it touches
+# (caml_call_gc & co.) is declared `__spoils<>`; otherwise Hex-Rays assumes the default
+# caller-saved set is clobbered and tries to materialise it as call arguments / dead stores,
+# which is what made `risky_*` / `push_*` fail to decompile (docs/01-current-state.md G2).
+# C functions use the SysV ABI: IDA's default __fastcall already spoils the caller-saved set.
+# `value` is the OCaml word typedef (config/types.toml); r14/r15 are the reserved registers.
+
+# ---------------------------------------------------------------------------
+# GC / allocation slow path
+# ---------------------------------------------------------------------------
+
+[[sig]]
+name = "caml_call_gc"
+decl = "void __usercall __spoils<> caml_call_gc();"
+ref = "runtime/amd64.S:caml_call_gc"
+# SAVE_ALL_REGS saves rax..r13, r10, r11, rbp, xmm0-15 into a gc_regs bucket and
+# RESTORE_ALL_REGS reloads them, so nothing is clobbered. r15 (alloc pointer) is reloaded
+# from young_ptr by the stub; the generated code keeps using r15 after the retry label, and
+# `__spoils<>` makes both paths merge into one r15 (verified: lets Hex-Rays decompile
+# risky_/push_ in s03_exn).
+
+[[sig]]
+name = "caml_call_realloc_stack"
+decl = "void __usercall __spoils<> caml_call_realloc_stack();"
+ref = "runtime/amd64.S:caml_call_realloc_stack"
+# Called from the function prologue (`push <words>; call ...; pop r10`). The frame size
+# argument is passed on the stack, not in a register (all arg registers may be live), so
+# it is not a parameter. SAVE_ALL_REGS/RESTORE_ALL_REGS => spoils nothing. On failure it
+# jumps to caml_raise_exn(Stack_overflow) instead of returning, which the caller never sees.
+
+[[sig]]
+name = "caml_alloc1"
+decl = "value *__usercall __spoils<> caml_alloc1@<r15>(value *young@<r15>);"
+ref = "runtime/amd64.S:caml_alloc1"
+# subq $16,%r15; cmp young_limit; jb caml_call_gc (tail jump => saves/restores all regs).
+# Only r15 changes (r15 in = old alloc pointer, r15 out = new block header address).
+
+[[sig]]
+name = "caml_alloc2"
+decl = "value *__usercall __spoils<> caml_alloc2@<r15>(value *young@<r15>);"
+ref = "runtime/amd64.S:caml_alloc2"
+# Same as caml_alloc1 with subq $24.
+
+[[sig]]
+name = "caml_alloc3"
+decl = "value *__usercall __spoils<> caml_alloc3@<r15>(value *young@<r15>);"
+ref = "runtime/amd64.S:caml_alloc3"
+# Same as caml_alloc1 with subq $32.
+
+[[sig]]
+name = "caml_allocN"
+decl = "value *__usercall __spoils<> caml_allocN@<r15>(value *young@<r15>);"
+ref = "runtime/amd64.S:caml_allocN"
+# The CALLER already did `sub $n,%r15` (emit.mlp Ialloc); the stub only compares with
+# young_limit and tail-jumps to caml_call_gc. r15 in = already decremented pointer.
+
+# ---------------------------------------------------------------------------
+# Exceptions
+# ---------------------------------------------------------------------------
+
+[[sig]]
+name = "caml_raise_exn"
+decl = "void __usercall __noreturn caml_raise_exn(value exn@<rax>);"
+noreturn = true
+ref = "runtime/amd64.S:caml_raise_exn"
+# Exception bucket in rax; RESTORE_EXN_HANDLER_OCAML pops the handler and `ret` returns
+# into the *handler* (never to the call site).
+
+[[sig]]
+name = "caml_reraise_exn"
+decl = "void __usercall __noreturn caml_reraise_exn(value exn@<rax>);"
+noreturn = true
+ref = "runtime/amd64.S:caml_reraise_exn"
+# Same as caml_raise_exn but keeps the recorded backtrace.
+
+[[sig]]
+name = "caml_raise_exception"
+decl = "void __fastcall __noreturn caml_raise_exception(void *Caml_state, value exn);"
+noreturn = true
+ref = "runtime/amd64.S:caml_raise_exception"
+# Called from C: rdi = Caml_state (loaded into r14), rsi = exception bucket (moved to rax).
+
+[[sig]]
+name = "caml_ml_array_bound_error"
+decl = "void __usercall __noreturn caml_ml_array_bound_error();"
+noreturn = true
+ref = "runtime/amd64.S:caml_ml_array_bound_error"
+# No arguments; ends in `jmp caml_c_call` of caml_array_bound_error_asm, which raises
+# Invalid_argument "index out of bounds".
+
+# ---------------------------------------------------------------------------
+# Calls into C
+# ---------------------------------------------------------------------------
+
+[[sig]]
+name = "caml_c_call"
+decl = """value __usercall __spoils<rcx,rdx,rsi,rdi,r8,r9,r10,r11> caml_c_call@<rax>(\
+void *fn@<rax>, value a1@<rdi>, value a2@<rsi>, value a3@<rdx>, value a4@<rcx>, \
+value a5@<r8>, value a6@<r9>);"""
+ref = "runtime/amd64.S:caml_c_call"
+# Target C function in rax, its SysV args in rdi,rsi,rdx,rcx,r8,r9; result in rax (floats in
+# xmm0, not modelled). It calls the C function, so the SysV caller-saved set is destroyed
+# (rbx, rbp, r12-r15 are callee-saved and survive). Hex-Rays prints unused a1..a6 as
+# uninitialised locals; there is no way to declare a variable argument count for usercall.
+
+[[sig]]
+name = "caml_c_call_stack_args"
+decl = """value __usercall __spoils<rcx,rdx,rsi,rdi,r8,r9,r10,r11> caml_c_call_stack_args@<rax>(\
+void *fn@<rax>, value a1@<rdi>, value a2@<rsi>, value a3@<rdx>, value a4@<rcx>, \
+value a5@<r8>, value a6@<r9>, value *stack_end@<r12>, value *stack_begin@<r13>);"""
+ref = "runtime/amd64.S:caml_c_call_stack_args"
+# Like caml_c_call, plus the extra C stack arguments copied from [r13, r12) (r12 = end,
+# r13 = begin) by caml_c_call_copy_stack_args.
+
+[[sig]]
+name = "caml_modify"
+decl = "void __fastcall caml_modify(volatile value *fp, value val);"
+ref = "runtime/memory.c:caml_modify (runtime/caml/memory.h)"
+# Plain C function (SysV): rdi = field address, rsi = new value. Called directly (noalloc).
+
+[[sig]]
+name = "caml_initialize"
+decl = "void __fastcall caml_initialize(volatile value *fp, value val);"
+ref = "runtime/memory.c:caml_initialize (runtime/caml/memory.h)"
+# Plain C function (SysV): store into a freshly allocated / static block.
+
+[[sig]]
+name = "caml_callback_asm"
+decl = "value __fastcall caml_callback_asm(void *Caml_state, value closure, value *args);"
+ref = "runtime/amd64.S:caml_callback_asm"
+# C -> OCaml trampoline: rdi = Caml_state, rsi = closure, rdx = pointer to the argument array.
+
+[[sig]]
+name = "caml_callback2_asm"
+decl = "value __fastcall caml_callback2_asm(void *Caml_state, value closure, value *args);"
+ref = "runtime/amd64.S:caml_callback2_asm"
+# Same layout as caml_callback_asm; args[0], args[1] are loaded into rax, rbx.
+
+[[sig]]
+name = "caml_callback3_asm"
+decl = "value __fastcall caml_callback3_asm(void *Caml_state, value closure, value *args);"
+ref = "runtime/amd64.S:caml_callback3_asm"
+# Same layout as caml_callback_asm; args[0..2] are loaded into rax, rbx, rdi.
+
+[[sig]]
+name = "caml_start_program"
+decl = "value __fastcall caml_start_program(void *Caml_state);"
+ref = "runtime/amd64.S:caml_start_program"
+# rdi = Caml_state (moved to r14); calls caml_program (the unit entries) and returns the
+# result / exception bucket.
+
+# ---------------------------------------------------------------------------
+# Effects (fibers). OCaml convention, return value in rax.
+# ---------------------------------------------------------------------------
+
+[[sig]]
+name = "caml_perform"
+decl = "value __usercall caml_perform@<rax>(value effect@<rax>, value cont@<rbx>);"
+ref = "runtime/amd64.S:caml_perform"
+# rax = effect, rbx = freshly allocated continuation block. Switches to the parent fiber and
+# runs the effect handler; returns (in rax) the value the continuation is resumed with.
+
+[[sig]]
+name = "caml_reperform"
+decl = "value __usercall caml_reperform@<rax>(value effect@<rax>, value cont@<rbx>, value last_fiber@<rdi>);"
+ref = "runtime/amd64.S:caml_reperform"
+# rax = effect, rbx = continuation, rdi = last_fiber; then jumps into caml_perform.
+
+[[sig]]
+name = "caml_resume"
+decl = "value __usercall caml_resume@<rax>(value fiber@<rax>, value fn@<rbx>, value arg@<rdi>, value last_fiber@<rsi>);"
+ref = "runtime/amd64.S:caml_resume"
+# rax = continuation's fiber (tagged), rbx = function closure to run, rdi = its argument
+# (moved to rax), rsi = last fiber of the continuation.
+
+[[sig]]
+name = "caml_runstack"
+decl = "value __usercall caml_runstack@<rax>(value fiber@<rax>, value fn@<rbx>, value arg@<rdi>);"
+ref = "runtime/amd64.S:caml_runstack"
+# rax = new fiber, rbx = function closure, rdi = its argument; returns the result of the
+# value/exception handler of the fiber.
+
+# ---------------------------------------------------------------------------
+# Compiler-generated helpers (asmcomp/cmm_helpers.ml). OCaml convention:
+# arguments in INT_ARG_REGS order, the closure is the last parameter, result in rax.
+# ---------------------------------------------------------------------------
+
+[[sig]]
+pattern = '^caml_apply(?P<n>\d+)$'
+generator = "apply"
+ref = "asmcomp/cmm_helpers.ml:apply_function"
+# caml_applyN(a1 .. aN, clos)
+
+[[sig]]
+pattern = '^caml_curry(?P<n>\d+)$'
+generator = "curry"
+ref = "asmcomp/cmm_helpers.ml:intermediate_curry_functions"
+# caml_curryN(arg, clos): allocates the closure for the next partial application.
+
+[[sig]]
+pattern = '^caml_curry(?P<n>\d+)_(?P<k>\d+)$'
+generator = "curry_k"
+ref = "asmcomp/cmm_helpers.ml:intermediate_curry_functions / final_curry_function"
+# caml_curryN_K(arg, clos), 1 <= K <= N-1
+
+[[sig]]
+pattern = '^caml_curry(?P<n>\d+)_(?P<k>\d+)_app$'
+generator = "curry_k_app"
+ref = "asmcomp/cmm_helpers.ml:intermediate_curry_functions"
+# caml_curryN_K_app(arg_{K+1} .. arg_N, clos), 1 <= K <= N-2: shortcut applying all remaining args at once.
+
+[[sig]]
+pattern = '^caml_tuplify(?P<n>\d+)$'
+generator = "tuplify"
+ref = "asmcomp/cmm_helpers.ml:tuplify_function"
+# caml_tuplifyN(arg, clos): arg is the N-tuple block.
+
+[[sig]]
+pattern = '^caml_send(?P<n>\d+)$'
+generator = "send"
+ref = "asmcomp/cmm_helpers.ml:send_function"
+# caml_sendN(obj, tag, cache, a1 .. aN): method call; no closure parameter.
+
+# ---------------------------------------------------------------------------
+# Phase 2 / L1: per-version overrides (append-only). The row of the same name above is used for every
+# version that is not below `below`; `decl` replaces it for the older ones.
+# ---------------------------------------------------------------------------
+
+[[override]]
+name = "caml_resume"
+below = "5.2.0"
+decl = "value __usercall caml_resume@<rax>(value fiber@<rax>, value fn@<rbx>, value arg@<rdi>);"
+ref = "runtime/amd64.S:caml_resume (5.0 / 5.1: no last_fiber, rsi is not read)"

@@ -1,0 +1,30 @@
+{
+  "IDAMetadataDescriptorVersion": 1,
+  "plugin": {
+    "name": "Camleon",
+    "entryPoint": "camleon_entry.py",
+    "version": "0.1.0",
+    "idaVersions": ">=9.0",
+    "description": "Makes OCaml 5 native (ocamlopt, x86-64) binaries readable in IDA",
+    "categories": [
+      "decompilation"
+    ],
+    "keywords": [
+      "ocaml",
+      "ocaml5",
+      "ocamlopt",
+      "decompiler",
+      "x86-64"
+    ],
+    "license": "MIT",
+    "urls": {
+      "repository": "https://github.com/Aplace0927/Camleon"
+    },
+    "authors": [
+      {
+        "name": "Aplace",
+        "email": ""
+      }
+    ]
+  }
+}

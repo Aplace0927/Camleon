@@ -1,0 +1,317 @@
+[fix_calling_convention_current]
+name = "camleon:fix_calling_convention_current"
+label = "Fix OCaml Calling Convention (Current)"
+handler = "src.modules.closure:fix_calling_convention_current"
+tooltip = "Apply the OCaml calling convention to the current function"
+
+[identify_unit_data]
+name = "camleon:identify_unit_data"
+label = "Identify Unit Data (unit at cursor)"
+handler = "src.modules.symbol:identify_unit_data"
+tooltip = "Type the static data blocks (closures, strings, records...) between camlX.data_begin and camlX.data_end of the unit at the cursor"
+
+# Part 3 / WP3.1-3.2
+[rebuild_program_model]
+name = "camleon:rebuild_program_model"
+label = "Rebuild Program Model"
+handler = "src.modules.program:rebuild_program_model"
+tooltip = "Discover compilation units from caml_code/data_segments and store them in the IDB"
+
+[identify_all_units]
+name = "camleon:identify_all_units"
+label = "Identify All Units"
+handler = "src.modules.program:identify_all_units"
+shortcut = "Ctrl-Alt-Shift-I"
+tooltip = "Identify closures and strings in the data of every non-stdlib unit"
+
+[identify_all_units_with_stdlib]
+name = "camleon:identify_all_units_with_stdlib"
+label = "Identify All Units (incl. Stdlib)"
+handler = "src.modules.program:identify_all_units_with_stdlib"
+tooltip = "Identify closures and strings in every unit, including Stdlib and the startup unit"
+
+# Part 2 / WP2.2
+[apply_runtime_signatures]
+name = "camleon:apply_runtime_signatures"
+label = "Apply Runtime Signatures"
+handler = "src.modules.runtime_sigs:apply_runtime_signatures_action"
+tooltip = "Type OCaml runtime helpers (caml_call_gc, caml_raise_exn, caml_modify, caml_applyN, ...)"
+
+# Part 4 / WP4.1
+[annotate_runtime_patterns]
+name = "camleon:annotate_runtime_patterns"
+label = "Annotate runtime patterns (current function)"
+handler = "src.modules.runtime_patterns:annotate_runtime_patterns_current"
+tooltip = "Debug: comment alloc/poll/GC/stack-check/exception/C-call patterns in the current function"
+
+# Part 1 / WP1.1-1.3
+[identify_segment]
+name = "camleon:identify_segment"
+label = "Identify Segment (header scan)"
+handler = "src.modules.symbol:identify_segment"
+tooltip = "Header-scan the selection (or the current segment) for static OCaml objects"
+
+# Part 2 / WP2.3
+[type_caml_state_all]
+name = "camleon:type_caml_state_all"
+label = "Type Caml_state/young_ptr (all user functions)"
+handler = "src.modules.hexrays_regs:apply_register_types_all_action"
+tooltip = "Name/type the r14 (Caml_state) and r15 (young_ptr) variables in Hex-Rays for every user-unit function"
+
+[type_caml_state_current]
+name = "camleon:type_caml_state_current"
+label = "Type Caml_state/young_ptr (current function)"
+handler = "src.modules.hexrays_regs:apply_register_types_current_action"
+tooltip = "Name/type the r14 (Caml_state) and r15 (young_ptr) variables of the current function"
+
+# Part 2 / WP2.5
+[toggle_ocaml_int_view]
+name = "camleon:toggle_ocaml_int_view"
+label = "Toggle OCaml int view"
+handler = "src.modules.hexrays_untag:toggle"
+tooltip = "Hex-Rays: show tagged OCaml ints as ints (ml_add, Long_val, Is_long, Field...); persisted per IDB"
+
+# Part 4 / WP4.2-4.4
+[classify_runtime_blocks]
+name = "camleon:classify_runtime_blocks"
+label = "Classify runtime blocks (current function)"
+handler = "src.modules.gc_blocks:classify_current_function"
+tooltip = "Tag basic blocks as main / GC slow path / stack overflow / bound error / exception handler and store the result"
+
+[toggle_runtime_blocks_graph]
+name = "camleon:toggle_runtime_blocks_graph"
+label = "Toggle runtime blocks (graph)"
+handler = "src.modules.gc_view:toggle_runtime_blocks_graph"
+tooltip = "Tint the runtime-scaffolding blocks of the current function in the graph view (second call restores the colours)"
+
+[toggle_clean_decompilation]
+name = "camleon:toggle_clean_decompilation"
+label = "Toggle clean decompilation"
+handler = "src.modules.hexrays_gc:toggle_clean_decompilation"
+tooltip = "Hex-Rays: hide GC/stack plumbing, show CAML_ALLOC and try/with handlers (default off, remembered per database)"
+
+# Part 3 / WP3.3-3.4
+[organize_functions]
+name = "camleon:organize_functions"
+label = "Organize Functions into Unit Folders"
+handler = "src.modules.program_ui:organize_functions_action"
+tooltip = "Group the Functions window into OCaml/<Unit>, OCaml stdlib/<Unit>, Helpers, Runtime, Other folders (idempotent; keeps functions you filed yourself)"
+
+[show_units]
+name = "camleon:show_units"
+label = "Show Units"
+handler = "src.modules.program_ui:show_units"
+tooltip = "List the compilation units with code/data sizes; Enter jumps to the entry, popup to module block / code / data"
+
+[show_user_units]
+name = "camleon:show_user_units"
+label = "Show User Units"
+handler = "src.modules.program_ui:show_user_units"
+tooltip = "Same as Show Units, without Stdlib/Camlinternal*/startup"
+
+[show_user_functions]
+name = "camleon:show_user_functions"
+label = "Show User Functions"
+handler = "src.modules.program_ui:show_user_functions"
+tooltip = "List only the functions of user units (hides stdlib, helpers, runtime and libc)"
+
+[toggle_class_colors]
+name = "camleon:toggle_class_colors"
+label = "Toggle Function Colors by Class"
+handler = "src.modules.program_ui:toggle_class_colors"
+tooltip = "Tint functions by class (user / stdlib / helper / runtime / other); only uncoloured functions, fully reversible; default off"
+
+# Part 1 / WP1.5
+[name_module_fields_all]
+name = "camleon:name_module_fields_all"
+label = "Name module fields (all units)"
+handler = "src.modules.modblock:name_module_fields_all"
+tooltip = "Type each unit's module block camlFoo as struct OCamlModule_Foo with the top-level binding names as field names"
+
+[name_module_fields_all_with_stdlib]
+name = "camleon:name_module_fields_all_with_stdlib"
+label = "Name module fields (incl. Stdlib)"
+handler = "src.modules.modblock:name_module_fields_all_with_stdlib"
+tooltip = "Same, including Stdlib, Camlinternal* and Std_exit"
+
+# Part 2 / WP2.4
+[toggle_closure_call_view]
+name = "camleon:toggle_closure_call_view"
+label = "Toggle closure call view"
+handler = "src.modules.hexrays_closure:toggle"
+tooltip = "Hex-Rays: show closure calls as APPLY(f, x...) and partial applications as PARTIAL(f, x...); persisted per IDB"
+
+# Part 3 / WP3.5
+[build_init_view]
+name = "camleon:build_init_view"
+label = "Build initialisation view"
+handler = "src.modules.init_view:build_init_view"
+tooltip = "Summarise what each unit's camlFoo.entry loads into the module block and which side effects it runs; writes function/store-site comments"
+
+[show_init_view]
+name = "camleon:show_init_view"
+label = "Show Unit Initialisation"
+handler = "src.modules.init_view:show_init_view"
+tooltip = "One row per unit in caml_program order; Enter jumps to .entry, popup lists its fields and side-effect calls"
+
+# Part 4 / WP4.5
+[annotate_frametables_all]
+name = "camleon:annotate_frametables_all"
+label = "Annotate frametables (all units)"
+handler = "src.modules.frametable:annotate_frametables_all"
+tooltip = "Parse the GC frametables of the user units and comment every call site with frame size, live GC roots, allocation sizes and source location (-g)"
+
+[annotate_frametables_all_with_stdlib]
+name = "camleon:annotate_frametables_all_with_stdlib"
+label = "Annotate frametables (incl. Stdlib)"
+handler = "src.modules.frametable:annotate_frametables_all_with_stdlib"
+tooltip = "Same, including Stdlib, Camlinternal*, Std_exit and the startup unit"
+
+# Part 2 / WP2.1
+[apply_ocaml_prototypes_all]
+name = "camleon:apply_ocaml_prototypes_all"
+label = "Apply OCaml prototypes (all units)"
+handler = "src.modules.proto:apply_prototypes_action"
+tooltip = "Give every function of the user units an OCaml __usercall prototype (closure blocks, closure allocations, call sites); user prototypes are kept"
+
+[apply_ocaml_prototypes_all_with_stdlib]
+name = "camleon:apply_ocaml_prototypes_all_with_stdlib"
+label = "Apply OCaml prototypes (incl. Stdlib)"
+handler = "src.modules.proto:apply_prototypes_stdlib_action"
+tooltip = "Same, including Stdlib, Camlinternal* and Std_exit"
+
+# Part 2 / WP2.6
+[toggle_type_propagation]
+name = "camleon:toggle_type_propagation"
+label = "Toggle OCaml type propagation"
+handler = "src.modules.infer_apply:toggle"
+tooltip = "Hex-Rays: type GC-root locals as value, closure env parameters as their closure struct (env->env0), applied closures as OCamlClosure *; persisted per IDB"
+
+# Phase 2 / U1-U3
+[show_dock]
+name = "camleon:show_dock"
+label = "Camleon panel"
+handler = "src.modules.dock:show_dock"
+tooltip = "Open the Camleon dock: detected OCaml version, units, last Identify All run, one checkbox per decompiler view, one-click actions"
+
+[readable_preset]
+name = "camleon:readable_preset"
+label = "Readable preset (all views on)"
+handler = "src.modules.views:readable_preset"
+shortcut = "Ctrl-Alt-Shift-R"
+tooltip = "Hex-Rays: turn every Camleon view on (clean, int, closure, r14/r15, type propagation, C calls, exceptions, tags, fields, match), then refresh every pseudocode window"
+
+[plain_preset]
+name = "camleon:plain_preset"
+label = "Plain Hex-Rays preset (all views off)"
+handler = "src.modules.views:plain_preset"
+tooltip = "Hex-Rays: switch every Camleon view off and refresh every pseudocode window"
+
+# Phase 2 / N4
+[upgrade_idb_data]
+name = "camleon:upgrade_idb_data"
+label = "Upgrade Camleon data in this IDB"
+handler = "src.modules.migrate:upgrade_action"
+tooltip = "Bring an IDB analysed by an older Camleon up to date: retype OCamlObjectHeader/OCamlClosureInfo uses, rename old closure struct members, remove legacy r14/r15 lvar settings in all functions, fix module block comments (runs automatically when the database opens; user names, types and comments are never touched)"
+
+# Phase 2 / N3
+[toggle_c_call_view]
+name = "camleon:toggle_c_call_view"
+label = "Toggle C call view"
+handler = "src.modules.hexrays_ccall:toggle"
+tooltip = "Hex-Rays: show OCaml C calls (caml_c_call / caml_c_call_stack_args) as direct calls f(a1, ..., an) with the primitive's real arity; persisted per IDB (default on after Identify All Units)"
+
+# Phase 2 / N5
+[recover_code_begin]
+name = "camleon:recover_code_begin"
+label = "Recover function names behind code_begin"
+handler = "src.modules.code_begin:recover_hidden_names_action"
+tooltip = "Stripped binaries: the first function of a unit is shown as camlX.code_begin (IDA keeps one name per address); restore its real name from the ELF dynamic symbol table, else from the frametable debuginfo (runs automatically in Identify All Units; human names are never replaced)"
+
+# Phase 2 / N12
+[repair_code_frametable]
+name = "camleon:repair_code_frametable"
+label = "Repair code at frametable return addresses"
+handler = "src.modules.code_repair:repair_code_action"
+tooltip = "Every GC frametable return address follows a call instruction. Where IDA left those bytes as dq/db data or misaligned code (after jump tables, caml_raise tails, exception handlers), re-decode the code between the return addresses and let the function own it, so Hex-Rays sees the whole function. Never touches user names/comments or switch tables; idempotent (also part of Identify All Units and Annotate frametables)"
+
+# Phase 2 / S2
+[toggle_exception_view]
+name = "camleon:toggle_exception_view"
+label = "Toggle exception view"
+handler = "src.modules.hexrays_exn:toggle"
+tooltip = "Hex-Rays: show OCaml exceptions as values: RAISE(My_error(\"msg\", n)) / RERAISE(exn), handler variables named exn with Exn_id(exn) / Exn_arg(exn, k), predefined exceptions (Not_found, Invalid_argument, ...) named, calls covered by a try marked with comments; persisted per IDB (default on after Identify All Units)"
+
+# Phase 2 / S8
+[toggle_tag_view]
+name = "camleon:toggle_tag_view"
+label = "Toggle tag names view"
+handler = "src.modules.hexrays_tags:toggle"
+tooltip = "Hex-Rays: show block tags as names (CAML_ALLOC(1, Double_tag), Tag_val(x) == String_tag, < No_scan_tag, header byte compares, caml_alloc tags) through the ocaml_tag enum, closure info words as CLOSINFO(arity, startenv) and inline allocation headers as Make_header(wosize, tag); persisted per IDB (default on after Identify All Units)"
+# Phase 2 / S7
+[toggle_field_view]
+name = "camleon:toggle_field_view"
+label = "Toggle block field view"
+handler = "src.modules.hexrays_fields:toggle"
+tooltip = "Hex-Rays: show OCaml block accesses as Field(x, i), loads and stores (*(_QWORD *)(counter + 16) -> Field(counter, 2)); typed environments (env->n) and module members keep their names; persisted per IDB (default on after Identify All Units)"
+
+# Phase 2 / S3
+[toggle_match_view]
+name = "camleon:toggle_match_view"
+label = "Toggle match view"
+handler = "src.modules.hexrays_match:toggle"
+tooltip = "Hex-Rays: structure of pattern matching on variants. A comment before the first Is_long / Tag_val / Long_val test of a value lists the constant constructors and block tags it distinguishes with the arity read in each (match a0: constant ctors {0, >=1}; blocks: tag 0 (arity 1), tag 1 (arity 2)), every switch case label gets a comment (block tag 1, arity 2), x == 3 on a variant reads x == Val_long(1), and a parameter read as a block of several fields is noted as a record; persisted per IDB (default on after Identify All Units)"
+
+# Phase 2 / S5
+[toggle_effects_view]
+name = "camleon:toggle_effects_view"
+label = "Toggle effects view"
+handler = "src.modules.hexrays_effects:toggle"
+tooltip = "Hex-Rays: show OCaml 5 effects as source constructs: caml_perform + the continuation allocation as PERFORM(Get()) / PERFORM(Put(v)), caml_reperform as REPERFORM(eff, k), Stdlib.Effect.continue / discontinue (and the inlined caml_resume) as CONTINUE(k, v) / DISCONTINUE(k, exn), match_with / try_with (and the inlined caml_alloc_stack + caml_runstack) as MATCH_WITH / TRY_WITH(f, x, handler) with the retc / exnc / effc closures named in a comment; persisted per IDB (default on after Identify All Units)"
+
+[link_closure_calls]
+name = "camleon:link_closure_calls"
+label = "Link closure calls (xrefs)"
+handler = "src.modules.envfields:link_closure_calls_action"
+tooltip = "Add code xrefs from every closure call whose callee is statically known (closure allocated in the same function, environment word, static closure, function returning a closure) to the callee, so IDA's xrefs and call graph show them; idempotent (also part of Identify All Units)"
+
+[unlink_closure_calls]
+name = "camleon:unlink_closure_calls"
+label = "Remove closure call xrefs"
+handler = "src.modules.envfields:unlink_closure_calls_action"
+tooltip = "Remove the code xrefs added by Link closure calls"
+
+
+# Phase 2 / U2a
+[choose_value_interpretation]
+name = "camleon:choose_value_interpretation"
+label = "Interpret selected OCaml value"
+handler = "src.modules.value_hints:choose_interpretation"
+shortcut = "Ctrl-Alt-Shift-V"
+tooltip = "In pseudocode, mark an integer local as tagged/raw or choose a valid OCaml meaning for a selected literal"
+
+[clear_function_value_hints]
+name = "camleon:clear_function_value_hints"
+label = "Clear value interpretations (current function)"
+handler = "src.modules.value_hints:clear_function_hints"
+tooltip = "Remove every manual local and literal interpretation in the current pseudocode function"
+
+
+# Phase 2 / U2
+[show_closure]
+name = "camleon:show_closure"
+label = "Camleon: Show closure"
+handler = "src.modules.hexrays_interact:show_closure"
+tooltip = "In pseudocode: jump to the code of the closure under the cursor (APPLY / PARTIAL, a closure variable, camlX.field) and print its arity and environment"
+
+[show_block_shape]
+name = "camleon:show_block_shape"
+label = "Camleon: Show block shape"
+handler = "src.modules.hexrays_interact:show_block_shape"
+tooltip = "In pseudocode: print the header, tag, size and static value of the static OCaml block under the cursor"
+
+[copy_as_ocaml]
+name = "camleon:copy_as_ocaml"
+label = "Camleon: Copy as OCaml"
+handler = "src.modules.hexrays_interact:copy_as_ocaml"
+tooltip = "In pseudocode: copy the selected expression, spelled OCaml-like (ml_add as +, Val_long(k) as k, Field(x, i) as x.(i), APPLY(f, a) as f a), to the clipboard"

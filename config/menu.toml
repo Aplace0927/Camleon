@@ -1,0 +1,180 @@
+# Edit > Camleon. Submenus: Identify / Views / Program / Annotate, plus the panel.
+# Menu order = file order; a leading flat item (Camleon panel) comes first.
+#
+# Every [section] of actions.toml must be referenced here (tests/core/test_menu_config.py),
+# except the keys listed in tests/core/test_menu_config.py::DELIBERATELY_UNMENUED.
+#
+# Hotkeys live in actions.toml (`shortcut =`): Ctrl-Alt-Shift-R = Readable preset,
+# Ctrl-Alt-Shift-I = Identify All Units.
+#
+# Placeholders for work done in parallel (wired by the coordinator at merge):
+#   # Phase 2 / N3 -> Views      (C call view toggle)
+#   # Phase 2 / N4 -> Identify   (Upgrade Camleon data in this IDB)
+
+root = "Edit/"
+
+[Camleon]
+name = "Camleon"
+
+# Phase 2 / U1
+[Camleon.Panel]
+action = "show_dock"
+
+# ------------------------------------------------------------------ Identify
+[Camleon.Identify]
+name = "Identify"
+
+[Camleon.Identify.All]
+action = "identify_all_units"
+
+[Camleon.Identify.AllStdlib]
+action = "identify_all_units_with_stdlib"
+
+[Camleon.Identify.UnitData]
+action = "identify_unit_data"
+
+[Camleon.Identify.Segment]
+action = "identify_segment"
+
+[Camleon.Identify.RuntimeSigs]
+action = "apply_runtime_signatures"
+
+[Camleon.Identify.Prototypes]
+action = "apply_ocaml_prototypes_all"
+
+[Camleon.Identify.PrototypesStdlib]
+action = "apply_ocaml_prototypes_all_with_stdlib"
+
+[Camleon.Identify.ModuleFields]
+action = "name_module_fields_all"
+
+[Camleon.Identify.ModuleFieldsStdlib]
+action = "name_module_fields_all_with_stdlib"
+
+[Camleon.Identify.InitView]
+action = "build_init_view"
+
+[Camleon.Identify.Frametables]
+action = "annotate_frametables_all"
+
+[Camleon.Identify.FrametablesStdlib]
+action = "annotate_frametables_all_with_stdlib"
+
+[Camleon.Identify.FixCC]
+action = "fix_calling_convention_current"
+
+# Phase 2 / N4
+[Camleon.Identify.UpgradeIdbData]
+action = "upgrade_idb_data"
+
+# Phase 2 / N5
+[Camleon.Identify.RecoverCodeBegin]
+action = "recover_code_begin"
+
+# Phase 2 / N12
+[Camleon.Identify.RepairCode]
+action = "repair_code_frametable"
+
+# ------------------------------------------------------------------ Views
+[Camleon.Views]
+name = "Views"
+
+[Camleon.Views.Readable]
+action = "readable_preset"
+
+[Camleon.Views.Plain]
+action = "plain_preset"
+
+[Camleon.Views.CleanDecompilation]
+action = "toggle_clean_decompilation"
+
+[Camleon.Views.IntView]
+action = "toggle_ocaml_int_view"
+
+[Camleon.Views.ClosureView]
+action = "toggle_closure_call_view"
+
+[Camleon.Views.TypePropagation]
+action = "toggle_type_propagation"
+
+# Phase 2 / N3
+[Camleon.Views.ToggleCCall]
+action = "toggle_c_call_view"
+
+# Phase 2 / S2
+[Camleon.Views.ToggleException]
+action = "toggle_exception_view"
+
+# Phase 2 / S8
+[Camleon.Views.ToggleTags]
+action = "toggle_tag_view"
+# Phase 2 / S7
+[Camleon.Views.ToggleFields]
+action = "toggle_field_view"
+# Phase 2 / S3
+[Camleon.Views.ToggleMatch]
+action = "toggle_match_view"
+# Phase 2 / S5
+[Camleon.Views.ToggleEffects]
+action = "toggle_effects_view"
+
+# ------------------------------------------------------------------ Program
+[Camleon.Program]
+name = "Program"
+
+[Camleon.Program.Rebuild]
+action = "rebuild_program_model"
+
+[Camleon.Program.ShowUnits]
+action = "show_units"
+
+[Camleon.Program.ShowUserUnits]
+action = "show_user_units"
+
+[Camleon.Program.ShowUserFunctions]
+action = "show_user_functions"
+
+[Camleon.Program.ShowInitView]
+action = "show_init_view"
+
+[Camleon.Program.OrganizeFunctions]
+action = "organize_functions"
+
+# Phase 2 / S7
+[Camleon.Program.LinkClosureCalls]
+action = "link_closure_calls"
+
+[Camleon.Program.UnlinkClosureCalls]
+action = "unlink_closure_calls"
+
+[Camleon.Program.ToggleClassColors]
+action = "toggle_class_colors"
+
+# ------------------------------------------------------------------ Annotate
+[Camleon.Annotate]
+name = "Annotate"
+
+[Camleon.Annotate.Patterns]
+action = "annotate_runtime_patterns"
+
+[Camleon.Annotate.ClassifyBlocks]
+action = "classify_runtime_blocks"
+
+[Camleon.Annotate.RuntimeBlocksGraph]
+action = "toggle_runtime_blocks_graph"
+
+[Camleon.Annotate.RegTypes]
+name = "Registers"
+
+[Camleon.Annotate.RegTypes.All]
+action = "type_caml_state_all"
+
+[Camleon.Annotate.RegTypes.Current]
+action = "type_caml_state_current"
+
+# Phase 2 / U2a
+[Camleon.Annotate.InterpretValue]
+action = "choose_value_interpretation"
+
+[Camleon.Annotate.ClearValueHints]
+action = "clear_function_value_hints"

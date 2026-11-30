@@ -1,0 +1,32 @@
+# Order is registration order: dependencies first (C5).
+[value]
+class = "src.modules.mlvalue:OCamlValueType"
+
+[OCamlBlockHeader]
+class = "src.modules.mlvalue:OCamlBlockHeader"
+
+# Renamed from OCamlClosureInfo (fields tagbit/startenv/arity; arity is signed).
+[OCamlClosinfo]
+class = "src.modules.closure:OCamlClosinfo"
+
+# Part 1 / WP1.1
+[caml_domain_state]
+class = "src.modules.mltypes:CamlDomainState"
+
+[OCamlDouble]
+class = "src.modules.mltypes:OCamlDouble"
+
+[OCamlCustom]
+class = "src.modules.mltypes:OCamlCustom"
+
+# Part 2 / WP2.6
+[OCamlClosure]
+class = "src.modules.infer_apply:OCamlClosureType"
+
+# Phase 2 / S8
+[ocaml_tag]
+class = "src.modules.hexrays_tags:OCamlTagEnum"
+
+# Phase 2 / S9
+[ocaml_imm]
+class = "src.modules.hexrays_values:OCamlImmEnum"
