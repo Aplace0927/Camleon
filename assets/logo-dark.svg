@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 347.93 195.71" width="347.93" height="195.71" role="img" aria-label="Camleon">
+  <title>Camleon</title>
+  <!-- one stroke width (8). body: circle r=80 drawn over 210 deg (its lower-left end is the back leg, 30 deg past the belly line).
+       casque + front leg: one straight line at 60 deg through the body's right end, down to the branch.
+       head: arc of a circle centred outside the body, externally tangent to the body circle,
+       through the casque tip, meeting the casque line at 30 deg (r = 46.67).
+       tail and tongue: logarithmic spirals r = r0 * 2^(-theta/pi), joined tangentially to their straight lines.
+       eye: centre of the largest circle between the head arc, the casque line and the body arc. -->
+  <g transform="translate(-149 -84)" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M210.72 260 H376.91" stroke="#EDEDED"/>
+    <path d="M230.72 260 A80 80 0 1 1 380 220" stroke="#F07A2C"/>
+    <path d="M300 220 H220 C209.28 220 199.66 215.67 193.28 209.29 C186.9 202.91 183.76 194.62 183.76 187.03 C183.76 179.45 186.83 172.65 191.34 168.14 C195.84 163.63 201.71 161.41 207.07 161.41 C212.43 161.41 217.24 163.58 220.43 166.76 C223.62 169.95 225.19 174.1 225.19 177.89 C225.19 181.68 223.66 185.08 221.41 187.34 C219.15 189.59 216.22 190.7 213.54 190.7 C210.86 190.7 208.45 189.62 206.86 188.03 C205.26 186.43 204.48 184.36 204.48 182.46 C204.48 180.57 205.24 178.87 206.37 177.74 C207.5 176.61 208.96 176.06 210.3 176.06" stroke="#F07A2C"/>
+    <path d="M356.91 260 L410 168.04" stroke="#F07A2C"/>
+    <path d="M346.25 104.29 A46.67 46.67 0 0 0 410 168.04" stroke="#F07A2C"/>
+    <path d="M380 220 H440 C446.43 220 452.21 217.4 456.03 213.57 C459.86 209.75 461.74 204.77 461.74 200.22 C461.74 195.67 459.9 191.59 457.2 188.88 C454.49 186.18 450.97 184.85 447.76 184.85 C444.54 184.85 441.65 186.15 439.74 188.06 C437.83 189.97 436.88 192.46 436.88 194.74 C436.88 197.01 437.8 199.05 439.16 200.4 C440.51 201.76 442.27 202.42 443.88 202.42 C445.49 202.42 446.93 201.77 447.89 200.82 C448.84 199.86 449.31 198.62 449.31 197.48 C449.31 196.34 448.85 195.32 448.18 194.64 C447.5 193.97 446.62 193.63 445.82 193.63" stroke="#F07A2C"/>
+    <circle cx="385.67" cy="186.24" r="6" fill="#EDEDED" stroke="none"/>
+  </g>
+</svg>

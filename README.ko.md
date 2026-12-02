@@ -1,6 +1,22 @@
-[English](README.md) | 한국어
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo-light.svg" alt="Camleon" width="420">
+  </picture>
+</p>
 
-# Camleon
+<h1 align="center">Camleon</h1>
+
+<p align="center">IDA Pro와 Hex-Rays에서 읽기 쉬운 OCaml 5 네이티브 바이너리</p>
+
+<p align="center">
+  <img alt="OCaml 5.0–5.5" src="https://img.shields.io/badge/OCaml-5.0%E2%80%935.5-EC6813">
+  <img alt="IDA 9.0+" src="https://img.shields.io/badge/IDA-9.0%2B-1F1F1F">
+  <img alt="x86-64" src="https://img.shields.io/badge/arch-x86--64-555555">
+  <img alt="MIT" src="https://img.shields.io/badge/license-MIT-555555">
+</p>
+
+<p align="center"><a href="README.md">English</a> | 한국어</p>
 
 Camleon은 **OCaml 5 네이티브(ocamlopt, x86-64)** 바이너리를 읽기 쉽게 만들어 주는 IDA
 플러그인(IDAPython)입니다. OCaml 힙과 정적 데이터를 구조체로 타이핑하고, 클로저와 커링을

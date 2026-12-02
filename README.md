@@ -1,6 +1,22 @@
-English | [한국어](README.ko.md)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo-light.svg" alt="Camleon" width="420">
+  </picture>
+</p>
 
-# Camleon
+<h1 align="center">Camleon</h1>
+
+<p align="center">Readable OCaml 5 native binaries in IDA Pro and Hex-Rays</p>
+
+<p align="center">
+  <img alt="OCaml 5.0–5.5" src="https://img.shields.io/badge/OCaml-5.0%E2%80%935.5-EC6813">
+  <img alt="IDA 9.0+" src="https://img.shields.io/badge/IDA-9.0%2B-1F1F1F">
+  <img alt="x86-64" src="https://img.shields.io/badge/arch-x86--64-555555">
+  <img alt="MIT" src="https://img.shields.io/badge/license-MIT-555555">
+</p>
+
+<p align="center">English | <a href="README.ko.md">한국어</a></p>
 
 Camleon is an IDA plugin (IDAPython) that makes **OCaml 5 native (ocamlopt, x86-64)** binaries
 readable. It types OCaml heap and static data as structs, understands closures and currying,

@@ -16,6 +16,7 @@
       "decompiler",
       "x86-64"
     ],
+    "logoPath": "assets/logo-light.svg",
     "license": "MIT",
     "urls": {
       "repository": "https://github.com/Aplace0927/Camleon"
