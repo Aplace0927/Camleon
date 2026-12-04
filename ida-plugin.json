@@ -3,7 +3,7 @@
   "plugin": {
     "name": "Camleon",
     "entryPoint": "camleon_entry.py",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "idaVersions": ">=9.0",
     "description": "Makes OCaml 5 native (ocamlopt, x86-64) binaries readable in IDA",
     "categories": [
